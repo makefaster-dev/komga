@@ -144,6 +144,7 @@ import urls from '@/functions/urls'
 import {socialButtons} from '@/types/social'
 import {convertErrorCodes} from '@/functions/error-codes'
 import {CLIENT_SETTING} from '@/types/komga-clientsettings'
+import {availableLocales, localeName} from '@/i18n'
 
 export default Vue.extend({
   name: 'LoginView',
@@ -159,7 +160,7 @@ export default Vue.extend({
       snackText: '',
       unclaimed: false,
       oauth2Providers: [] as OAuth2ClientDto[],
-      locales: this.$i18n.availableLocales.map((x: any) => ({text: this.$i18n.t('common.locale_name', x), value: x})),
+      locales: availableLocales.map((x: string) => ({text: localeName(x), value: x})),
       clientSettings: {} as Record<string, ClientSettingDto>,
     }
   },
@@ -203,7 +204,7 @@ export default Vue.extend({
         return this.$i18n.locale
       },
       set: function (locale: string): void {
-        if (this.$i18n.availableLocales.includes(locale)) {
+        if (availableLocales.includes(locale)) {
           this.$store.commit('setLocale', locale)
         }
       },

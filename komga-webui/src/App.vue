@@ -8,6 +8,7 @@ import Vue from 'vue'
 import {Theme} from '@/types/themes'
 import {LIBRARY_ADDED, LIBRARY_CHANGED, LIBRARY_DELETED, SESSION_EXPIRED} from '@/types/events'
 import {LibrarySseDto, SessionExpiredDto} from '@/types/komga-sse'
+import {availableLocales, loadLocale} from '@/i18n'
 
 export default Vue.extend({
   name: 'App',
@@ -32,9 +33,11 @@ export default Vue.extend({
   watch: {
     '$store.state.persistedState.locale': {
       handler(val) {
-        if (this.$i18n.availableLocales.includes(val)) {
-          this.$i18n.locale = val
-          this.$vuetify.rtl = (this.$t('common.locale_rtl') === 'true')
+        if (availableLocales.includes(val)) {
+          loadLocale(val).then(() => {
+            this.$i18n.locale = val
+            this.$vuetify.rtl = (this.$t('common.locale_rtl') === 'true')
+          })
         }
       },
       immediate: true,
