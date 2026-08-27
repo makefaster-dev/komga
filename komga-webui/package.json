@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "serve": "vue-cli-service serve --port 8081",
+    "prebuild": "node scripts/build-mdi-ranges.js",
     "build": "vue-cli-service build",
+    "preserve": "node scripts/build-mdi-ranges.js",
     "test:unit": "vue-cli-service test:unit",
     "lint": "vue-cli-service lint --mode production"
   },
@@ -68,6 +70,7 @@
     "jest-canvas-mock": "^2.5.2",
     "sass": "^1.32.13",
     "sass-loader": "^10.2.0",
+    "subset-font": "^2.5.0",
     "ts-jest": "^27.0.4",
     "typeface-roboto": "1.1.13",
     "typescript": "^4.9.5",
