@@ -17,6 +17,14 @@
     <script th:inline="javascript">
         /*<![CDATA[*/
         window.resourceBaseUrl = /*[(<%="$"%>{"'" + baseUrl + "'"})]*/ '/'
+        // start the session check while the app bundle is still downloading,
+        // so boot does not pay this round trip after the app has booted
+        window.__earlySessionCheck = fetch(window.resourceBaseUrl + 'api/v2/users/me', {credentials: 'same-origin'})
+            .then(function (r) {
+                if (!r.ok) return Promise.reject({status: r.status})
+                return r.json()
+            })
+        window.__earlySessionCheck.catch(function () {})
         /*]]>*/
     </script>
 </head>
