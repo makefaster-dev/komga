@@ -7,6 +7,7 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 import org.springframework.web.servlet.mvc.WebContentInterceptor
+import org.springframework.web.servlet.resource.EncodedResourceResolver
 import java.util.concurrent.TimeUnit
 
 @Configuration
@@ -40,6 +41,8 @@ class WebMvcConfiguration : WebMvcConfigurer {
         "/layers.css",
       ).addResourceLocations("classpath:public/")
       .setCacheControl(CacheControl.noStore())
+      .resourceChain(true)
+      .addResolver(EncodedResourceResolver())
 
     listOf("css", "fonts", "img", "js", "assets")
       .forEach {
@@ -47,6 +50,8 @@ class WebMvcConfiguration : WebMvcConfigurer {
           .addResourceHandler("/$it/**")
           .addResourceLocations("classpath:public/$it/")
           .setCacheControl(CacheControl.maxAge(365, TimeUnit.DAYS).cachePublic())
+          .resourceChain(true)
+          .addResolver(EncodedResourceResolver())
       }
   }
 
