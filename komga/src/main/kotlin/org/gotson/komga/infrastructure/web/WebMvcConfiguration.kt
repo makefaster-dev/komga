@@ -63,6 +63,13 @@ class WebMvcConfiguration : WebMvcConfigurer {
           "/api/**",
           "/opds/**",
         )
+        // short freshness window for the app shell document, so a quick
+        // revisit can reuse the cached document without a server round trip
+        addCacheMapping(
+          CacheControl.maxAge(5, TimeUnit.MINUTES).cachePrivate(),
+          "/",
+          "/next",
+        )
       },
     )
   }
