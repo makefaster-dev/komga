@@ -3,6 +3,8 @@ import org.flywaydb.gradle.task.FlywayMigrateTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.util.prefixIfNot
 import org.springframework.boot.gradle.plugin.SpringBootPlugin
+import java.util.zip.Deflater
+import java.util.zip.GZIPOutputStream
 
 plugins {
   kotlin("jvm")
@@ -235,6 +237,45 @@ tasks {
       )
     }
     mustRunAfter(getByName("webuiCopyIndex"), getByName("nextuiCopyIndex"))
+
+    // Precompress the static web assets so the server can serve
+    // Content-Encoding: br/gzip siblings instead of compressing at runtime.
+    val compressibleExtensions = setOf("js", "css", "svg", "json", "map", "txt", "webmanifest", "ttf", "eot")
+    doLast {
+      val brotliAvailable =
+        try {
+          com.aayushatharva.brotli4j.Brotli4jLoader.ensureAvailability()
+          true
+        } catch (e: Throwable) {
+          logger.warn("brotli4j natives unavailable, skipping brotli precompression: $e")
+          false
+        }
+      val publicDir = destinationDir.resolve("public")
+      if (publicDir.exists()) {
+        publicDir
+          .walkTopDown()
+          .filter { it.isFile && it.extension.lowercase() in compressibleExtensions }
+          .forEach { file ->
+            val gzFile = File(file.path + ".gz")
+            file.inputStream().use { input ->
+              object : GZIPOutputStream(gzFile.outputStream(), 64 * 1024) {
+                init {
+                  def.setLevel(Deflater.BEST_COMPRESSION)
+                }
+              }.use { output -> input.copyTo(output) }
+            }
+            // keep the sibling only if compression actually saves bytes
+            if (gzFile.length() >= file.length()) gzFile.delete()
+
+            if (brotliAvailable) {
+              val brFile = File(file.path + ".br")
+              val params = com.aayushatharva.brotli4j.encoder.Encoder.Parameters().setQuality(11)
+              brFile.writeBytes(com.aayushatharva.brotli4j.encoder.Encoder.compress(file.readBytes(), params))
+              if (brFile.length() >= file.length()) brFile.delete()
+            }
+          }
+      }
+    }
   }
 
   register<Test>("benchmark") {
@@ -313,6 +354,18 @@ tasks.register("flywayMigrateTasks", FlywayMigrateTask::class) {
 }
 
 buildscript {
+  repositories {
+    mavenCentral()
+  }
+  dependencies {
+    // brotli encoder used to precompress static web assets
+    classpath("com.aayushatharva.brotli4j:brotli4j:1.18.0")
+    classpath("com.aayushatharva.brotli4j:native-linux-x86_64:1.18.0")
+    classpath("com.aayushatharva.brotli4j:native-linux-aarch64:1.18.0")
+    classpath("com.aayushatharva.brotli4j:native-osx-x86_64:1.18.0")
+    classpath("com.aayushatharva.brotli4j:native-osx-aarch64:1.18.0")
+    classpath("com.aayushatharva.brotli4j:native-windows-x86_64:1.18.0")
+  }
   configurations["classpath"].resolutionStrategy.eachDependency {
     if (requested.group.startsWith("org.jooq") && requested.name.startsWith("jooq")) {
       useVersion(libs.versions.jooq.get())

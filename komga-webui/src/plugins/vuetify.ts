@@ -1,4 +1,7 @@
 import '@mdi/font/css/materialdesignicons.css'
+// range-split faces are declared after the full-font face so they win font
+// matching, and only the ranges with glyphs painted on screen are downloaded
+import '../styles/mdi-ranges/mdi-ranges.css'
 import 'typeface-roboto/index.css'
 import Vue from 'vue'
 import Vuetify from 'vuetify/lib'

@@ -393,6 +393,7 @@ import {BookSearch, SearchConditionAnyOfBook, SearchConditionMediaStatus, Search
 import LibrariesActionsMenu from '@/components/menus/LibrariesActionsMenu.vue'
 import ReorderLibraries from '@/components/ReorderLibraries.vue'
 import urls from '@/functions/urls'
+import {availableLocales, localeName} from '@/i18n'
 
 export default Vue.extend({
   name: 'HomeView',
@@ -409,7 +410,7 @@ export default Vue.extend({
       nextUrl: `${urls.originNoSlash}/next`,
       LIBRARIES_ALL,
       drawerVisible: this.$vuetify.breakpoint.lgAndUp,
-      locales: this.$i18n.availableLocales.map((x: any) => ({text: this.$i18n.t('common.locale_name', x), value: x})),
+      locales: availableLocales.map((x: string) => ({text: localeName(x), value: x})),
       expandSettings: false,
       expandDuplicatePages: false,
       expandMediaManagement: false,
@@ -495,7 +496,7 @@ export default Vue.extend({
         return this.$i18n.locale
       },
       set: function (locale: string): void {
-        if (this.$i18n.availableLocales.includes(locale)) {
+        if (availableLocales.includes(locale)) {
           this.$store.commit('setLocale', locale)
         }
       },

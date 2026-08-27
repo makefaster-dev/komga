@@ -51,6 +51,20 @@ export default class KomgaUsersService {
   }
 
   async getMe(): Promise<UserDto> {
+    // the document starts this request while the app bundle is still
+    // downloading; consume it once instead of paying the round trip again
+    const early = (window as any).__earlySessionCheck
+    if (early) {
+      (window as any).__earlySessionCheck = undefined
+      try {
+        return await early
+      } catch (e) {
+        if (e?.status === 401) {
+          throw new Error('An error occurred while trying to retrieve current user')
+        }
+        // unexpected failure: fall through to a regular request
+      }
+    }
     try {
       return (await this.http.get(`${API_USERS}/me`)).data
     } catch (e) {
