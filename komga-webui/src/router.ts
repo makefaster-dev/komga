@@ -3,6 +3,8 @@ import Vue from 'vue'
 import Router from 'vue-router'
 import store from './store'
 import {LIBRARIES_ALL, LIBRARY_ROUTE} from '@/types/library'
+import StartupView from './views/StartupView.vue'
+import LoginView from './views/LoginView.vue'
 
 const qs = require('qs')
 
@@ -272,12 +274,15 @@ const router = new Router({
     {
       path: '/startup',
       name: 'startup',
-      component: () => import(/* webpackChunkName: "startup" */ './views/StartupView.vue'),
+      // static import: this is the route every boot goes through, a lazy
+      // chunk here only adds a request chain hop before first render
+      component: StartupView,
     },
     {
       path: '/login',
       name: 'login',
-      component: () => import(/* webpackChunkName: "login" */ './views/LoginView.vue'),
+      // static import: the default route for signed-out visitors
+      component: LoginView,
     },
     {
       path: '/book/:bookId/read',
